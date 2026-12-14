@@ -4,7 +4,7 @@
 
 [Open Friction](https://friction.alx21.chatgpt.site/) · [Source](https://github.com/agammann/friction-webmcp)
 
-Source **1.1.3** provides this bounded v1 lab with patched Vite development tooling and private entry-document revalidation. See [upgrade and recovery guidance](docs/STABILITY.md).
+Source **1.1.4** provides this bounded v1 lab with patched Vite development tooling and private entry-document revalidation. See [upgrade and recovery guidance](docs/STABILITY.md).
 
 ## What it does
 
@@ -83,12 +83,12 @@ The previous `friction-lab-v1` snapshot is ignored because its traces used a dif
 
 Use Node.js 24.x or 26.13.1+ within Node 26 and pnpm 11.19.0. Node 25 and other majors are outside the checked range. CI checks the 24.0.0 and 26.13.1 baselines.
 
-A source distribution is packaged as `friction_1.1.3_source.zip`, its matching `.sha256` file and `SHA256SUMS`, from the [1.1.3 release](https://github.com/agammann/friction-webmcp/releases/tag/v1.1.3). Verify it with PowerShell `Get-FileHash friction_1.1.3_source.zip -Algorithm SHA256`, or Linux `sha256sum -c SHA256SUMS`. Enter the extracted `friction-1.1.3` folder and use the same frozen install below. The package includes the MIT license, frozen lockfile, fixed reproducible task and recovery guide.
+A source distribution is packaged as `friction_1.1.4_source.zip`, its matching `.sha256` file and `SHA256SUMS`, from the [1.1.4 release](https://github.com/agammann/friction-webmcp/releases/tag/v1.1.4). Verify it with PowerShell `Get-FileHash friction_1.1.4_source.zip -Algorithm SHA256`, or Linux `sha256sum -c SHA256SUMS`. Enter the extracted `friction-1.1.4` folder and use the same frozen install below. The package includes the MIT license, frozen lockfile, fixed reproducible task and recovery guide.
 
 ```sh
 git clone https://github.com/agammann/friction-webmcp.git
 cd friction-webmcp
-git checkout v1.1.3
+git checkout v1.1.4
 pnpm install --frozen-lockfile
 pnpm dev
 ```

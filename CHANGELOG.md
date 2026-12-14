@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.1.4
+
+- Make the visual task easier to find without WebMCP and explain the hidden seat after the baseline human run.
+
 ## 1.1.3
 
 - Deliver current dependency, direct-icon import and Node 24/26 CI changes in a matching source release; earlier source archives remain immutable.
