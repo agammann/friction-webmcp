@@ -56,7 +56,10 @@ async function human(page: Page, repaired = false) {
   await page.getByRole('checkbox', { name: /Quiet-zone/ }).check();
   await page.getByRole('button', { name: 'Review registration', exact: true }).click();
   await expect(page.getByRole('dialog').getByText('$94', { exact: true })).toBeVisible();
+  const explanation = page.getByText('Why was the seat hidden?', { exact: true });
+  await expect(explanation).toHaveCount(0);
   await page.getByRole('button', { name: 'Confirm registration', exact: true }).click();
+  await expect(explanation).toHaveCount(repaired ? 0 : 1);
   await expect(page.getByRole('dialog')).toHaveCount(0);
 }
 async function agent(page: Page, repaired = false) {
@@ -121,7 +124,9 @@ test('malformed stored data recovers to a usable fresh lab', async ({ page }) =>
 });
 test('ordinary browser fallback and narrow mobile screens remain usable', async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 780 }); await page.goto('/');
-  await expect(page.getByText('WebMCP unavailable here')).toBeVisible(); await human(page);
+  await expect(page.getByText('WebMCP unavailable here')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Start human run · visual only' })).toBeVisible();
+  await human(page);
   await page.screenshot({ path: '../../outputs/friction-mobile-lab.png', fullPage: true, animations: 'disabled' });
   await page.getByRole('button', { name: 'Tools', exact: true }).click(); await expect(page.getByRole('heading', { name: 'Live WebMCP contract' })).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);

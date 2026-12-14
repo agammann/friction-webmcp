@@ -314,7 +314,7 @@ export function FrictionLab() {
   const [humanDialog, setHumanDialog] = useState(false);
   const [patchDialog, setPatchDialog] = useState(false);
   const [webMcpStatus, setWebMcpStatus] = useState<'checking' | 'available' | 'unavailable'>('checking');
-  const [activityMessage, setActivityMessage] = useState('Start a human run, then ask your browser agent to run the same task.');
+  const [activityMessage, setActivityMessage] = useState('Start a human run to try the visual task. The agent comparison is optional.');
   const [storageWarning, setStorageWarning] = useState('');
   const commit = useCallback((updater: (current: LabState) => LabState, message?: string) => {
     const next = updater(stateRef.current);
@@ -433,7 +433,7 @@ export function FrictionLab() {
       <div className="mx-auto max-w-[1480px] px-4 pt-5 sm:px-6 lg:px-8 lg:pt-7">
         <div className="mb-5 rounded-xl border border-ink/15 bg-white/50 p-4 text-sm leading-6">
           <p><strong>A working WebMCP reference lab.</strong> Complete one simulated RelayConf registration through the visual UI and page tools, then compare the recorded evidence. No real booking or payment occurs.</p>
-          <p className="mt-2 text-xs">A WebMCP-capable browser agent is needed for a recorded agent run. In other browsers, use the visual flow and clearly labeled example pairs. Runs stay in this browser; exports preserve a copy. Starting a run replaces that side; loading examples or resetting replaces both.</p>
+          <p className="mt-2 text-xs">No agent or WebMCP is needed for the visual task. Only recording an agent run requires a WebMCP-capable agent. In other browsers, use the visual flow and clearly labeled example pairs. Runs stay in this browser; exports preserve a copy. Starting a run replaces that side; loading examples or resetting replaces both.</p>
           <div className="mt-3 flex flex-wrap items-center gap-3"><Button disabled={!ready} variant="outline" onClick={exportReport}>Export report</Button><a className="underline" href="https://github.com/agammann/friction-webmcp#readme">Guide &amp; source</a><span className="text-xs">{webMcpStatus === 'available' ? '10 WebMCP tools ready' : webMcpStatus === 'checking' ? 'Checking browser tools…' : 'WebMCP unavailable here'}</span></div>
           <output className="mt-2 block text-xs">{ready ? activityMessage : 'Loading saved lab…'}</output>
           {storageWarning ? <p role="alert" className="mt-2 font-semibold text-signal">{storageWarning}</p> : null}
@@ -461,10 +461,16 @@ export function FrictionLab() {
                 <Button disabled={!ready} className="h-10 rounded-full bg-ink px-4 text-paper hover:bg-ink/85" onClick={() => {
                   commit(current => startRun(current, 'human'), 'Human visual run started');
                   setHumanDialog(true);
-                }}><MousePointer2 data-icon="inline-start" /> Start human run</Button>
+                }}><MousePointer2 data-icon="inline-start" /> Start human run · visual only</Button>
                 <Button disabled={!ready} variant="outline" className="h-10 rounded-full border-ink/15 bg-white/50 px-4" onClick={() => commit((current) => replayPairedRun(current), 'Loaded an illustrative example pair; these events were not observed.')}><Play data-icon="inline-start" /> Load example pair</Button>
               </div>
             </section>
+
+            {!repaired && state.humanRun.source === 'interactive' && state.humanRun.status === 'complete' ? (
+              <p className="mb-4 rounded-xl bg-white/60 p-4 text-sm leading-6">
+                <strong>Why was the seat hidden?</strong> The baseline deliberately put the quiet-zone seat under “More attendee needs” to show how a vague label adds an extra step. The repaired version shows the seat directly under “Accessibility &amp; comfort”.
+              </p>
+            ) : null}
 
             <section className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_300px]" aria-label="Paired traces">
               <TraceLane trace={state.humanRun} />
