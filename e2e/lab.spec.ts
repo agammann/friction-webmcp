@@ -104,9 +104,17 @@ test('proposals and findings are visible, validated and persisted', async ({ pag
   await page.reload(); await expect(page.getByText('10 WebMCP tools ready')).toBeVisible(); await page.getByRole('button', { name: /Findings ·/ }).click(); await expect(page.getByText('Show the itemized price beside the seat choice.')).toBeVisible();
 });
 test('examples are labeled and cannot mix with recorded runs', async ({ page }) => {
-  await setup(page); await page.getByRole('button', { name: 'Load example pair' }).click();
+  await setup(page);
+  const card = page.getByRole('complementary').filter({ hasText: /Check parity|Parity score/ });
+  await expect(card).toContainText('Loading examples replaces both runs');
+  await expect(card).not.toContainText('/100');
+  await card.getByRole('link', { name: 'Load example pair' }).click();
+  await expect(page.getByText('No human trace yet')).toBeVisible();
+  await page.getByRole('button', { name: 'Load example pair' }).click();
+  await expect(card).toContainText(/\d+\/100/);
   await expect(page.getByText(/Example data is present/)).toBeVisible();
   await human(page); await expect(page.getByText(/Example and interactive traces cannot be compared/).first()).toBeVisible();
+  await expect(card).not.toContainText('/100');
   await page.getByRole('button', { name: 'Reset lab', exact: true }).click(); await expect(page.getByText('No agent trace yet')).toBeVisible();
 });
 test('keyboard escape cancels a visual run and restores focus', async ({ page }) => {

@@ -130,42 +130,52 @@ function TraceLane({ trace }: { trace: RunTrace }) {
 
 function ScoreCard({ state }: { state: LabState }) {
   const report = compareRuns(state.humanRun, state.agentRun);
-  const ready = report.metrics.length > 0;
+  if (!report.metrics.length) {
+    return (
+      <aside className="glass-panel rounded-[18px] p-5">
+        <h2 className="text-lg font-semibold tracking-tight">Check parity</h2>
+        <p className="mt-2 text-sm leading-5 text-ink/75">{report.summary}</p>
+        <p className="mt-4 text-sm leading-5">
+          To see a comparison without WebMCP, choose{' '}
+          <a className="font-semibold underline underline-offset-2" href="#load-example">Load example pair</a>.
+        </p>
+        <p className="mt-2 text-xs leading-5 text-ink/75">
+          Loading examples replaces both runs. Export your report first to keep a copy.
+        </p>
+      </aside>
+    );
+  }
   return (
     <aside className="glass-panel rounded-[18px] p-5">
       <div className="flex items-start justify-between">
         <div>
           <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-ink/65">Parity score</p>
           <p className="mt-1 font-mono text-4xl font-semibold tracking-[-0.08em]">
-            {ready ? report.score : '—'}<span className="text-xl text-ink/55">/100</span>
+            {report.score}<span className="text-xl text-ink/55">/100</span>
           </p>
         </div>
-        <span className={`grid size-10 place-items-center rounded-full ${report.criticalFailures ? 'bg-signal/10 text-signal' : ready ? 'bg-mint/10 text-mint' : 'bg-ink/5 text-ink/35'}`}>
+        <span className={`grid size-10 place-items-center rounded-full ${report.criticalFailures ? 'bg-signal/10 text-signal' : 'bg-mint/10 text-mint'}`}>
           {report.criticalFailures ? <CircleAlert className="size-5" /> : <ShieldCheck className="size-5" />}
         </span>
       </div>
       <div className={`score-track mt-4 ${state.version === 'repaired' ? 'repaired' : ''}`}><span style={{ width: `${report.score}%` }} /></div>
       <div className="mt-5 space-y-2.5">
-        {ready ? report.metrics.map((metric) => (
+        {report.metrics.map((metric) => (
           <div key={metric.key} className="flex items-center justify-between border-b border-ink/8 pb-2 text-xs last:border-0">
             <span className="text-ink/70">{metric.label}</span>
             <span className={`flex items-center gap-1.5 text-right font-semibold ${metric.pass ? 'text-ink' : 'text-signal'}`}>
               {metric.pass ? <Check className="size-3" /> : <CircleAlert className="size-3" />}{metric.detail}
             </span>
           </div>
-        )) : (
-          <p className="rounded-xl border border-dashed border-ink/15 p-3 text-xs leading-5 text-ink/50">{report.summary}</p>
-        )}
+        ))}
       </div>
-      {ready ? (
-        <div className={`mt-5 rounded-xl border p-3 ${report.criticalFailures ? 'border-signal/20 bg-signal/[0.06]' : 'border-mint/25 bg-mint/[0.07]'}`}>
-          <p className={`flex items-center gap-2 text-xs font-semibold ${report.criticalFailures ? 'text-signal' : 'text-mint'}`}>
-            {report.criticalFailures ? <CircleAlert className="size-4" /> : <CheckCircle2 className="size-4" />}
-            {report.criticalFailures ? `${report.criticalFailures} critical failures` : 'Core checks passed'}
-          </p>
-          <p className="mt-1 text-[11px] leading-4 text-ink/75">{report.summary}</p>
-        </div>
-      ) : null}
+      <div className={`mt-5 rounded-xl border p-3 ${report.criticalFailures ? 'border-signal/20 bg-signal/[0.06]' : 'border-mint/25 bg-mint/[0.07]'}`}>
+        <p className={`flex items-center gap-2 text-xs font-semibold ${report.criticalFailures ? 'text-signal' : 'text-mint'}`}>
+          {report.criticalFailures ? <CircleAlert className="size-4" /> : <CheckCircle2 className="size-4" />}
+          {report.criticalFailures ? `${report.criticalFailures} critical failures` : 'Core checks passed'}
+        </p>
+        <p className="mt-1 text-[11px] leading-4 text-ink/75">{report.summary}</p>
+      </div>
     </aside>
   );
 }
@@ -462,7 +472,7 @@ export function FrictionLab() {
                   commit(current => startRun(current, 'human'), 'Human visual run started');
                   setHumanDialog(true);
                 }}><MousePointer2 data-icon="inline-start" /> Start human run · visual only</Button>
-                <Button disabled={!ready} variant="outline" className="h-10 rounded-full border-ink/15 bg-white/50 px-4" onClick={() => commit((current) => replayPairedRun(current), 'Loaded an illustrative example pair; these events were not observed.')}><Play data-icon="inline-start" /> Load example pair</Button>
+                <Button id="load-example" disabled={!ready} variant="outline" className="h-10 scroll-mt-24 rounded-full border-ink/15 bg-white/50 px-4" onClick={() => commit((current) => replayPairedRun(current), 'Loaded an illustrative example pair; these events were not observed.')}><Play data-icon="inline-start" /> Load example pair</Button>
               </div>
             </section>
 
