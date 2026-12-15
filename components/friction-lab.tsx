@@ -136,7 +136,7 @@ function ScoreCard({ state }: { state: LabState }) {
         <h2 className="text-lg font-semibold tracking-tight">Check parity</h2>
         <p className="mt-2 text-sm leading-5 text-ink/75">{report.summary}</p>
         <p className="mt-4 text-sm leading-5">
-          To see a comparison without WebMCP, choose{' '}
+          Preview the example without changing your runs, or choose{' '}
           <a className="font-semibold underline underline-offset-2" href="#load-example">Load example pair</a>.
         </p>
         <p className="mt-2 text-xs leading-5 text-ink/75">
@@ -177,6 +177,22 @@ function ScoreCard({ state }: { state: LabState }) {
         <p className="mt-1 text-[11px] leading-4 text-ink/75">{report.summary}</p>
       </div>
     </aside>
+  );
+}
+
+function ExamplePreview({ version, onClose }: { version: LabState['version']; onClose: () => void }) {
+  const modal = useModal(onClose);
+  const example = replayPairedRun({ ...initialState, version });
+  return (
+    <dialog {...modal} className="lab-dialog" aria-label="Example comparison">
+      <header className="flex items-center justify-between p-4">
+        <h2 className="font-semibold">Example · {version}</h2>
+        <Button variant="outline" onClick={onClose}>Close preview</Button>
+      </header>
+      <ScoreCard state={example} />
+      <TraceLane trace={example.humanRun} />
+      <TraceLane trace={example.agentRun} />
+    </dialog>
   );
 }
 
@@ -321,6 +337,7 @@ export function FrictionLab() {
   const [ready, setReady] = useState(false);
   const stateRef = useRef(state);
   const [view, setView] = useState<'lab' | 'findings' | 'tools'>('lab');
+  const [preview, setPreview] = useState(false);
   const [humanDialog, setHumanDialog] = useState(false);
   const [patchDialog, setPatchDialog] = useState(false);
   const [webMcpStatus, setWebMcpStatus] = useState<'checking' | 'available' | 'unavailable'>('checking');
@@ -472,6 +489,8 @@ export function FrictionLab() {
                   commit(current => startRun(current, 'human'), 'Human visual run started');
                   setHumanDialog(true);
                 }}><MousePointer2 data-icon="inline-start" /> Start human run · visual only</Button>
+                <Button disabled={!ready} variant="outline" onClick={() => setPreview(true)}>Preview example pair</Button>
+                {preview && <ExamplePreview version={state.version} onClose={() => setPreview(false)} />}
                 <Button id="load-example" disabled={!ready} variant="outline" className="h-10 scroll-mt-24 rounded-full border-ink/15 bg-white/50 px-4" onClick={() => commit((current) => replayPairedRun(current), 'Loaded an illustrative example pair; these events were not observed.')}><Play data-icon="inline-start" /> Load example pair</Button>
               </div>
             </section>

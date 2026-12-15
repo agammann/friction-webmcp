@@ -103,6 +103,20 @@ test('proposals and findings are visible, validated and persisted', async ({ pag
   await expect(page.getByRole('heading', { name: 'Review the fee disclosure' })).toBeVisible();
   await page.reload(); await expect(page.getByText('10 WebMCP tools ready')).toBeVisible(); await page.getByRole('button', { name: /Findings ·/ }).click(); await expect(page.getByText('Show the itemized price beside the seat choice.')).toBeVisible();
 });
+test('preview preserves recorded runs and storage', async ({ page }) => {
+  await setup(page);
+  await human(page);
+  const snapshot = async () => [await call(page, 'inspect_task_state'), await page.evaluate(() => JSON.stringify(localStorage))];
+  const before = await snapshot();
+  const trigger = page.getByRole('button', { name: 'Preview example pair' });
+  await trigger.click();
+  const dialog = page.getByRole('dialog', { name: 'Example comparison' });
+  await expect(dialog).toContainText('Illustrative example');
+  expect(await snapshot()).toEqual(before);
+  await dialog.getByRole('button', { name: 'Close preview' }).click();
+  await expect(trigger).toBeFocused();
+  expect(await snapshot()).toEqual(before);
+});
 test('examples are labeled and cannot mix with recorded runs', async ({ page }) => {
   await setup(page);
   const card = page.getByRole('complementary').filter({ hasText: /Check parity|Parity score/ });
