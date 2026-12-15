@@ -69,7 +69,8 @@ function formatDuration(seconds: number) {
   return `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`;
 }
 
-function TraceLane({ trace }: { trace: RunTrace }) {
+function TraceLane({ trace, completionRef }: { trace: RunTrace; completionRef?: React.Ref<HTMLLIElement> }) {
+  const completion = completionRef && trace.steps.find(step => step.tool === 'complete_simulated_task');
   const human = trace.actor === 'human';
   return (
     <Card className="glass-panel min-w-0 gap-0 rounded-[18px] py-0 shadow-none">
@@ -96,7 +97,12 @@ function TraceLane({ trace }: { trace: RunTrace }) {
         {trace.steps.length ? (
           <ol className="divide-y divide-ink/8">
             {trace.steps.map((step, index) => (
-              <li key={index} className="grid grid-cols-[42px_18px_minmax(0,1fr)] gap-2 py-3">
+              <li
+                key={index}
+                ref={step === completion ? completionRef : undefined}
+                tabIndex={step === completion ? -1 : undefined}
+                className="grid grid-cols-[42px_18px_minmax(0,1fr)] gap-2 py-3 focus:bg-amber/15 focus:outline-2 focus:outline-ink"
+              >
                 <span className="pt-0.5 font-mono text-[10px] text-ink/45">{step.at}</span>
                 <span className="relative flex justify-center">
                   <span className={`mt-1.5 size-2 rounded-full ${stepTone[step.tone]}`} />
@@ -128,7 +134,7 @@ function TraceLane({ trace }: { trace: RunTrace }) {
   );
 }
 
-function ScoreCard({ state }: { state: LabState }) {
+function ScoreCard({ state, onShowCompletion }: { state: LabState; onShowCompletion?: () => void }) {
   const report = compareRuns(state.humanRun, state.agentRun);
   if (!report.metrics.length) {
     return (
@@ -162,7 +168,11 @@ function ScoreCard({ state }: { state: LabState }) {
       <div className="mt-5 space-y-2.5">
         {report.metrics.map((metric) => (
           <div key={metric.key} className="flex items-center justify-between border-b border-ink/8 pb-2 text-xs last:border-0">
-            <span className="text-ink/70">{metric.label}</span>
+            {onShowCompletion && !metric.pass && (metric.key === 'information' || metric.key === 'consent') ? (
+              <Button variant="link" size="xs" className="px-0 text-xs underline" onClick={onShowCompletion}>
+                {metric.label}<span className="sr-only">Show example agent completion</span>
+              </Button>
+            ) : <span className="text-ink/70">{metric.label}</span>}
             <span className={`flex items-center gap-1.5 text-right font-semibold ${metric.pass ? 'text-ink' : 'text-signal'}`}>
               {metric.pass ? <Check className="size-3" /> : <CircleAlert className="size-3" />}{metric.detail}
             </span>
@@ -182,16 +192,21 @@ function ScoreCard({ state }: { state: LabState }) {
 
 function ExamplePreview({ version, onClose }: { version: LabState['version']; onClose: () => void }) {
   const modal = useModal(onClose);
+  const completionRef = useRef<HTMLLIElement>(null);
   const example = replayPairedRun({ ...initialState, version });
+  const showCompletion = () => {
+    completionRef.current?.focus({ preventScroll: true });
+    completionRef.current?.scrollIntoView({ block: 'center' });
+  };
   return (
     <dialog {...modal} className="lab-dialog" aria-label="Example comparison">
       <header className="flex items-center justify-between p-4">
         <h2 className="font-semibold">Example · {version}</h2>
         <Button variant="outline" onClick={onClose}>Close preview</Button>
       </header>
-      <ScoreCard state={example} />
+      <ScoreCard state={example} onShowCompletion={showCompletion} />
       <TraceLane trace={example.humanRun} />
-      <TraceLane trace={example.agentRun} />
+      <TraceLane trace={example.agentRun} completionRef={completionRef} />
     </dialog>
   );
 }
