@@ -100,3 +100,10 @@ void test('old tools cannot keep using baseline contract after approval', async 
   const h = harness(); h.set(approvePatch(h.get(), 'now'));
   await assert.rejects(h.call('complete_simulated_task'), /Discover/);
 });
+
+void test('saved trace labels must be strings even when an array spells a valid label', () => {
+  const pair = replayPairedRun(initialState);
+  const agentRun = { ...pair.agentRun, source: ['example'] };
+  assert.throws(() => restoreState(JSON.stringify({ ...pair, agentRun })), /invalid format/);
+  assert.throws(() => restoreState(JSON.stringify({ ...pair, version: ['baseline'] })), /invalid format/);
+});

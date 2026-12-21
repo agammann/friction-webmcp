@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.1.5
+
+- Preview an example pair without replacing recorded runs. Jump from failed information or consent checks to the example agent’s completion.
+- Keep repaired scenario prices unconfirmed until completion, document the agent start step and simplify scoring without changing the formula.
+- Reject malformed saved labels that could hide a trace’s example origin.
+- Include the existing semver 7.8.6 lockfile update.
+
 ## 1.1.4
 
 - Make the visual task easier to find without WebMCP and explain the hidden seat after the baseline human run.
