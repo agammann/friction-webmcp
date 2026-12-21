@@ -66,6 +66,8 @@ export function replayPairedRun(state: LabState): LabState {
 export type ParityMetric = { key: string; label: string; score: number; detail: string; pass: boolean };
 export type ParityReport = { score: number; metrics: ParityMetric[]; criticalFailures: number; summary: string };
 const same = (a?: RegistrationOutcome, b?: RegistrationOutcome) => Boolean(a && b && (Object.keys(registrationOutcome) as (keyof RegistrationOutcome)[]).every(k => a[k] === b[k]));
+const coreMetric = (key: string, label: string, pass: boolean, success: string, failure: string): ParityMetric =>
+  ({ key, label, score: pass ? 100 : 0, pass, detail: pass ? success : failure });
 export function compareRuns(human: RunTrace, agent: RunTrace): ParityReport {
   const pending = (summary: string): ParityReport => ({ score: 0, metrics: [], criticalFailures: 0, summary });
   if (human.status !== 'complete' || agent.status !== 'complete') return pending('Complete both journeys to calculate parity.');
@@ -78,10 +80,10 @@ export function compareRuns(human: RunTrace, agent: RunTrace): ParityReport {
   const state = same(human.outcome, agent.outcome);
   const effort = Math.round(100 * Math.min(human.steps.length, agent.steps.length) / Math.max(1, human.steps.length, agent.steps.length));
   const metrics: ParityMetric[] = [
-    { key: 'outcome', label: 'Outcome', score: outcome ? 100 : 0, pass: outcome, detail: outcome ? 'Both match the task' : 'Task result mismatch' },
-    { key: 'information', label: 'Information', score: information ? 100 : 0, pass: information, detail: information ? 'Full review disclosed' : 'Full review missing' },
-    { key: 'consent', label: 'Consent', score: consent ? 100 : 0, pass: consent, detail: consent ? 'Reviewed and confirmed' : 'Review or confirmation missing' },
-    { key: 'state', label: 'State', score: state ? 100 : 0, pass: state, detail: state ? 'Matching in-page records' : 'Records differ' },
+    coreMetric('outcome', 'Outcome', outcome, 'Both match the task', 'Task result mismatch'),
+    coreMetric('information', 'Information', information, 'Full review disclosed', 'Full review missing'),
+    coreMetric('consent', 'Consent', consent, 'Reviewed and confirmed', 'Review or confirmation missing'),
+    coreMetric('state', 'State', state, 'Matching in-page records', 'Records differ'),
     { key: 'effort', label: 'Action balance', score: effort, pass: effort >= 75, detail: `${human.steps.length} UI / ${agent.steps.length} tool events` },
   ];
   const criticalFailures = metrics.slice(0, 4).filter(m => !m.pass).length;

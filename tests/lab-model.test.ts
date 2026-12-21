@@ -9,6 +9,13 @@ function harness(repaired = false) {
   const tools = createLabTools(() => state, next => { state = next; }, () => time += 1000);
   return { get: () => state, set: (next: LabState) => { state = next; }, call: (name: string, input: Record<string, unknown> = {}) => tools.find(t => t.name === name)!.execute(input), tools };
 }
+void test('repaired scenario prices do not claim a registration is confirmed', async () => {
+  const h = harness(true);
+  const scenario = await h.call('get_test_scenario') as { prices: { confirmed: boolean; total: number } };
+  assert.equal(h.get().agentRun.status, 'idle');
+  assert.equal(scenario.prices.total, 94);
+  assert.equal(scenario.prices.confirmed, false);
+});
 void test('new lab has no fabricated runs or findings', () => {
   assert.equal(initialState.humanRun.status, 'idle'); assert.equal(initialState.agentRun.steps.length, 0);
   assert.equal(compareRuns(initialState.humanRun, initialState.agentRun).metrics.length, 0);
