@@ -2,7 +2,7 @@
 
 **A working browser lab for comparing a visual workflow with WebMCP tools.** Complete a simulated conference registration, inspect what each interface disclosed and required, and retest after applying a built-in repair.
 
-[Open Friction](https://friction.alx21.chatgpt.site/) · [Source](https://github.com/agammann/friction-webmcp)
+[Compare the $82 subtotal with the $94 total](https://friction.alx21.chatgpt.site/#load-example) · [Open Friction](https://friction.alx21.chatgpt.site/) · [Source](https://github.com/agammann/friction-webmcp)
 
 Source **1.1.4** provides this bounded v1 lab with patched Vite development tooling and private entry-document revalidation. See [upgrade and recovery guidance](docs/STABILITY.md).
 
