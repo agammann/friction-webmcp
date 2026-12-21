@@ -38,7 +38,11 @@ void test('comparison depends on evidence, not repaired labels', () => {
 });
 void test('mixed sources and versions cannot yield a score', () => {
   const { humanRun, agentRun } = replayPairedRun(initialState);
-  assert.equal(compareRuns(humanRun, { ...agentRun, source: 'interactive' }).metrics.length, 0);
+  const mixed = compareRuns(humanRun, { ...agentRun, source: 'interactive' });
+  assert.equal(mixed.metrics.length, 0);
+  assert.equal(mixed.score, null);
+  assert.equal(compareRuns(initialState.humanRun, initialState.agentRun).score, null);
+  assert.equal(compareRuns(humanRun, agentRun).score, 50);
   assert.equal(compareRuns(humanRun, { ...agentRun, version: 'repaired' }).metrics.length, 0);
 });
 void test('reviewing baseline changes information evidence without inventing consent', () => {

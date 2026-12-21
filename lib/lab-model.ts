@@ -64,12 +64,12 @@ export function replayPairedRun(state: LabState): LabState {
   return next;
 }
 export type ParityMetric = { key: string; label: string; score: number; detail: string; pass: boolean };
-export type ParityReport = { score: number; metrics: ParityMetric[]; criticalFailures: number; summary: string };
+export type ParityReport = { score: number | null; metrics: ParityMetric[]; criticalFailures: number; summary: string };
 const same = (a?: RegistrationOutcome, b?: RegistrationOutcome) => Boolean(a && b && (Object.keys(registrationOutcome) as (keyof RegistrationOutcome)[]).every(k => a[k] === b[k]));
 const coreMetric = (key: string, label: string, pass: boolean, success: string, failure: string): ParityMetric =>
   ({ key, label, score: pass ? 100 : 0, pass, detail: pass ? success : failure });
 export function compareRuns(human: RunTrace, agent: RunTrace): ParityReport {
-  const pending = (summary: string): ParityReport => ({ score: 0, metrics: [], criticalFailures: 0, summary });
+  const pending = (summary: string): ParityReport => ({ score: null, metrics: [], criticalFailures: 0, summary });
   if (human.status !== 'complete' || agent.status !== 'complete') return pending('Complete both journeys to calculate parity.');
   if (human.version !== agent.version) return pending('Run both journeys on the same interface version.');
   if (human.source !== agent.source) return pending('Example and interactive traces cannot be compared. Run both sides yourself or load an example pair.');
