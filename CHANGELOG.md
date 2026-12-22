@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.1.6
+
+- JSON exports now use a null parity score for pending runs and for runs that cannot be compared.
+
 ## 1.1.5
 
 - Preview an example pair without replacing recorded runs. Jump from failed information or consent checks to the example agent’s completion.

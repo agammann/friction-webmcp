@@ -1,6 +1,6 @@
 # Friction v1 scope, upgrade and recovery
 
-Source 1.1.5 freezes one controlled task: register for General admission and a quiet-zone seat at fictional RelayConf, compare recorded visual and page-tool interactions, then repeat under fixed repair FG-PATCH-01.
+Source 1.1.6 freezes one controlled task: register for General admission and a quiet-zone seat at fictional RelayConf, compare recorded visual and page-tool interactions, then repeat under fixed repair FG-PATCH-01.
 
 The total is $94: $72 ticket, $10 seat and $12 service fee. Baseline agent completion deliberately returns only the $82 subtotal and does not require review or confirmation. The fixed repair requires the current review token and explicit confirmation, returns the full itemized result and makes the seat option easier to find. These intentional baseline differences remain part of the experiment.
 
