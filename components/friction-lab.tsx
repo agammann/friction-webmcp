@@ -369,7 +369,7 @@ function StaleReviewLab() {
       <Button variant="outline" aria-pressed={repaired} onClick={() => {setRepaired(value => !value);setResult('');}}>{repaired ? 'Use flawed contract' : 'Apply current-review repair'}</Button>
       <Button variant="outline" onClick={() => {setQuantity(1);setReviewed(null);setRepaired(false);setResult('');}}>Reset second scenario</Button>
     </div>
-    <p className="mt-3 text-sm" role="status">{result || 'Choose an action to compare the contract behavior.'}</p>
+    <output className="mt-3 block text-sm">{result || 'Choose an action to compare the contract behavior.'}</output>
   </details>;
 }
 
