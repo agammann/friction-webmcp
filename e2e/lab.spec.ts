@@ -170,3 +170,23 @@ test('controls wait for hydration and saved-state restoration', async ({ page })
   await expect(page.getByRole('button', { name: 'Start human run' })).toBeEnabled({ timeout: 15000 });
   await human(page);
 });
+
+test('second scenario is discoverable and its local contract controls work', async ({ page }) => {
+  await setup(page);
+  for (const width of [320, 1280]) {
+    await page.setViewportSize({ width, height: 800 });
+    await page.getByRole('link', { name: 'Try second scenario: stale cart review' }).click();
+    const lab = page.getByRole('region', { name: 'Second scenario: stale cart review' });
+    await expect(lab.getByRole('heading')).toBeVisible();
+    await lab.getByRole('button', { name: 'Review cart' }).click();
+    await lab.getByLabel('Quantity').selectOption('2');
+    await lab.getByRole('button', { name: 'Try simulated confirmation' }).click();
+    await expect(lab.locator('output')).toContainText('accepted a stale review');
+    await lab.getByRole('button', { name: 'Apply current-review repair' }).click();
+    await lab.getByRole('button', { name: 'Try simulated confirmation' }).click();
+    await expect(lab.locator('output')).toContainText('cart changed after review');
+    await lab.getByRole('button', { name: 'Reset second scenario' }).click();
+    await expect(lab.getByLabel('Quantity')).toHaveValue('1');
+    await expect(page.getByRole('button', {name: 'Start human run'})).toBeVisible();
+  }
+});

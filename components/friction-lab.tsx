@@ -358,8 +358,9 @@ function StaleReviewLab() {
     else if (reviewed !== quantity) setResult('Contract gap: accepted a stale review. The current cart differs.');
     else setResult('Confirmed locally: ' + quantity + ' fictional workshop kits.');
   };
-  return <details className="glass-panel mt-5 rounded-[18px] p-5">
-    <summary className="cursor-pointer font-semibold">Second scenario: stale cart review</summary>
+  return <section id="stale-cart-review" aria-labelledby="stale-cart-heading" className="glass-panel mt-5 scroll-mt-24 rounded-[18px] border border-ink/15 p-5">
+    <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-signal">Lab 02 · Interactive contract check</p>
+    <h2 id="stale-cart-heading" className="mt-1 text-xl font-semibold">Second scenario: stale cart review</h2>
     <p className="mt-2 text-sm">Fictional workshop kits only. Review one quantity, change it, then try confirming with the previous review. This separate local lab does not change the registration tools or place orders.</p>
     <label className="mt-3 block">Quantity <select className="ml-2 rounded border p-2" value={quantity} onChange={event => {setQuantity(Number(event.target.value)); setResult('');}}><option value={1}>1 kit</option><option value={2}>2 kits</option></select></label>
     <p className="mt-2 text-sm">Reviewed quantity: {reviewed ?? 'Not reviewed'}</p>
@@ -370,7 +371,7 @@ function StaleReviewLab() {
       <Button variant="outline" onClick={() => {setQuantity(1);setReviewed(null);setRepaired(false);setResult('');}}>Reset second scenario</Button>
     </div>
     <output className="mt-3 block text-sm">{result || 'Choose an action to compare the contract behavior.'}</output>
-  </details>;
+  </section>;
 }
 
 export function FrictionLab() {
@@ -502,7 +503,7 @@ export function FrictionLab() {
         <div className="mb-5 rounded-xl border border-ink/15 bg-white/50 p-4 text-sm leading-6">
           <p><strong>A working WebMCP reference lab.</strong> Complete one simulated RelayConf registration through the visual UI and page tools, then compare the recorded evidence. No real booking or payment occurs.</p>
           <p className="mt-2 text-xs">No agent or WebMCP is needed for the visual task. Only recording an agent run requires a WebMCP-capable agent. In other browsers, use the visual flow and clearly labeled example pairs. Runs stay in this browser; exports preserve a copy. Starting a run replaces that side; loading examples or resetting replaces both.</p>
-          <div className="mt-3 flex flex-wrap items-center gap-3"><Button disabled={!ready} variant="outline" onClick={exportReport}>Export report</Button><a className="underline" href="https://github.com/agammann/friction-webmcp#readme">Guide &amp; source</a><span className="text-xs">{webMcpStatus === 'available' ? '10 WebMCP tools ready' : webMcpStatus === 'checking' ? 'Checking browser tools…' : 'WebMCP unavailable here'}</span></div>
+          <div className="mt-3 flex flex-wrap items-center gap-3"><Button disabled={!ready} variant="outline" onClick={exportReport}>Export report</Button><a className="underline" href="https://github.com/agammann/friction-webmcp#readme">Guide &amp; source</a>{view === 'lab' && <a className="font-semibold underline underline-offset-2" href="#stale-cart-review">Try second scenario: stale cart review</a>}<span className="text-xs">{webMcpStatus === 'available' ? '10 WebMCP tools ready' : webMcpStatus === 'checking' ? 'Checking browser tools…' : 'WebMCP unavailable here'}</span></div>
           <output className="mt-2 block text-xs">{ready ? activityMessage : 'Loading saved lab…'}</output>
           {storageWarning ? <p role="alert" className="mt-2 font-semibold text-signal">{storageWarning}</p> : null}
           {state.humanRun.source === 'example' || state.agentRun.source === 'example' ? <p className="mt-2 font-semibold text-signal">Example data is present. These illustrative events were not recorded from a person or agent.</p> : null}
