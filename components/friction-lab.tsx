@@ -347,6 +347,32 @@ function FindingCard({ finding }: { finding: Finding }) {
   );
 }
 
+function StaleReviewLab() {
+  const [quantity, setQuantity] = useState(1);
+  const [reviewed, setReviewed] = useState<number | null>(null);
+  const [repaired, setRepaired] = useState(false);
+  const [result, setResult] = useState('');
+  const confirm = () => {
+    if (reviewed === null) setResult('Rejected: review the fictional cart first.');
+    else if (reviewed !== quantity && repaired) setResult('Rejected: cart changed after review. Review again.');
+    else if (reviewed !== quantity) setResult('Contract gap: accepted a stale review. The current cart differs.');
+    else setResult('Confirmed locally: ' + quantity + ' fictional workshop kits.');
+  };
+  return <details className="glass-panel mt-5 rounded-[18px] p-5">
+    <summary className="cursor-pointer font-semibold">Second scenario: stale cart review</summary>
+    <p className="mt-2 text-sm">Fictional workshop kits only. Review one quantity, change it, then try confirming with the previous review. This separate local lab does not change the registration tools or place orders.</p>
+    <label className="mt-3 block">Quantity <select className="ml-2 rounded border p-2" value={quantity} onChange={event => {setQuantity(Number(event.target.value)); setResult('');}}><option value={1}>1 kit</option><option value={2}>2 kits</option></select></label>
+    <p className="mt-2 text-sm">Reviewed quantity: {reviewed ?? 'Not reviewed'}</p>
+    <div className="mt-3 flex flex-wrap gap-2">
+      <Button variant="outline" onClick={() => {setReviewed(quantity); setResult('Current quantity reviewed.');}}>Review cart</Button>
+      <Button variant="outline" onClick={confirm}>Try simulated confirmation</Button>
+      <Button variant="outline" aria-pressed={repaired} onClick={() => {setRepaired(value => !value);setResult('');}}>{repaired ? 'Use flawed contract' : 'Apply current-review repair'}</Button>
+      <Button variant="outline" onClick={() => {setQuantity(1);setReviewed(null);setRepaired(false);setResult('');}}>Reset second scenario</Button>
+    </div>
+    <p className="mt-3 text-sm" role="status">{result || 'Choose an action to compare the contract behavior.'}</p>
+  </details>;
+}
+
 export function FrictionLab() {
   const [state, setState] = useState<LabState>(initialState);
   const [ready, setReady] = useState(false);
@@ -541,6 +567,8 @@ export function FrictionLab() {
             ) : null}
           </>
         ) : null}
+
+        {view === 'lab' ? <StaleReviewLab /> : null}
 
         {view === 'findings' ? (
           <section>
