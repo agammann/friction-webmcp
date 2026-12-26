@@ -144,6 +144,22 @@ test('malformed stored data recovers to a usable fresh lab', async ({ page }) =>
   await page.addInitScript(() => localStorage.setItem('friction-lab-v2', '{"format":2,"humanRun":null}'));
   await setup(page); await expect(page.getByRole('alert')).toContainText('fresh lab'); await human(page);
 });
+test('patch review actions stay fully visible at 320px', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 844 });
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Review proposed patch' }).click();
+
+  const dialog = page.getByRole('dialog', { name: 'Review patch FG-PATCH-01' });
+  const keep = dialog.getByRole('button', { name: 'Keep baseline' });
+  const approve = dialog.getByRole('button', { name: 'Approve & apply patch' });
+  await keep.scrollIntoViewIfNeeded();
+  await expect(keep).toBeInViewport({ ratio: 1 });
+  await approve.scrollIntoViewIfNeeded();
+  await expect(approve).toBeInViewport({ ratio: 1 });
+  await expect(approve).toBeDisabled();
+  await keep.click();
+  await expect(dialog).toBeHidden();
+});
 test('ordinary browser fallback and narrow mobile screens remain usable', async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 780 }); await page.goto('/');
   await expect(page.getByText('WebMCP unavailable here')).toBeVisible();

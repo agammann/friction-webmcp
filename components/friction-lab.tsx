@@ -319,7 +319,7 @@ function PatchApprovalDialog({ onClose, onApprove }: { onClose: () => void; onAp
             <input className="mt-0.5 size-4 accent-[#ee4b2b]" type="checkbox" checked={acknowledged} onChange={(event) => setAcknowledged(event.target.checked)} />
             <span className="text-xs leading-5"><strong className="block text-signal">I reviewed this consequential change</strong>I understand the next paired run will use a stricter confirmation contract.</span>
           </label>
-          <div className="mt-5 flex justify-end gap-2">
+          <div className="mt-5 flex flex-wrap justify-end gap-2">
             <Button variant="outline" onClick={onClose}>Keep baseline</Button>
             <Button disabled={!acknowledged} className="bg-signal text-white hover:bg-signal/85" onClick={onApprove}><ShieldCheck data-icon="inline-start" /> Approve & apply patch</Button>
           </div>
