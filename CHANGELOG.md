@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.1.7
+
+- Try a stale review in the lab and reach both review actions on narrow screens.
+
 ## 1.1.6
 
 - JSON exports now use a null parity score for pending runs and for runs that cannot be compared.
